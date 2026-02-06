@@ -42,3 +42,19 @@ def TaskCreate(request):
     serializer = TaskCreateSerializer(project, many=False)
     return Response(serializer.data)
 
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
+from rest_framework_simplejwt.views import TokenObtainPairView
+
+class MyTokenObtainPairSerializer(TokenObtainPairSerializer):
+    @classmethod
+    def get_token(cls, user):
+        token = super().get_token(user)
+
+        token['username'] = user.username
+        token['is_manager'] = user.profile.is_manager
+        token['is_admin'] = user.profile.is_admin
+
+        return token
+
+class MyTokenObtainPairView(TokenObtainPairView):
+    serializer_class = MyTokenObtainPairSerializer
